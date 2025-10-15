@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Birthday Countdown</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000;
+            overflow: hidden;
+            font-family: 'Orbitron', monospace;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        
+        .countdown-container {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+        
+        .countdown-number {
+            font-size: 15rem;
+            font-weight: 900;
+            color: #00ff41;
+            text-shadow: 0 0 20px #00ff41, 0 0 40px #00ff41, 0 0 60px #00ff41;
+            opacity: 0;
+            transform: scale(0.5);
+            animation: countdownPulse 1s ease-out forwards;
+        }
+        
+        .birthday-text {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #00ff41;
+            text-shadow: 0 0 20px #00ff41, 0 0 40px #00ff41;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: birthdayReveal 2s ease-out forwards;
+            letter-spacing: 0.2em;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @keyframes countdownPulse {
+            0% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes birthdayReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(50px) scale(0.8);
+            }
+            50% {
+                opacity: 0.7;
+                transform: translateY(0) scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        @keyframes matrixGlow {
+            0%, 100% {
+                text-shadow: 0 0 20px #00ff41, 0 0 40px #00ff41;
+            }
+            50% {
+                text-shadow: 0 0 30px #00ff41, 0 0 60px #00ff41, 0 0 80px #00ff41;
+            }
+        }
+        
+        .birthday-text {
+            animation: birthdayReveal 2s ease-out forwards, matrixGlow 2s ease-in-out infinite 2s;
+        }
+        
+        /* @media (max-width: 768px) {
+            .countdown-number {
+                font-size: 8rem;
+            }
+            .birthday-text {
+                font-size: 2.5rem;
+                padding: 0 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .countdown-number {
+                font-size: 6rem;
+            }
+            .birthday-text {
+                font-size: 2rem;
+            }
+        } */
+    </style>
+</head>
+<body>
+    <canvas id="matrix-canvas"></canvas>
+    
+    <div class="countdown-container">
+        <div id="countdown-3" class="countdown-number hidden">3</div>
+        <div id="countdown-2" class="countdown-number hidden">2</div>
+        <div id="countdown-1" class="countdown-number hidden">1</div>
+        <div id="birthday-message" class="birthday-text hidden">HAPPY BIRTHDAY</div>
+    </div>
+
+    <script>
+        // Matrix rain effect
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const matrixChars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+        
+        for (let i = 0; i < columns; i++) {
+            drops[i] = 1;
+        }
+        
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#00ff41';
+            ctx.font = fontSize + 'px monospace';
+            
+            for (let i = 0; i < drops.length; i++) {
+                const text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        
+        const matrixInterval = setInterval(drawMatrix, 35);
+        
+        // Countdown sequence
+        function startCountdown() {
+            const countdown3 = document.getElementById('countdown-3');
+            const countdown2 = document.getElementById('countdown-2');
+            const countdown1 = document.getElementById('countdown-1');
+            const birthdayMessage = document.getElementById('birthday-message');
+            
+            // Show 3
+            setTimeout(() => {
+                countdown3.classList.remove('hidden');
+            }, 500);
+            
+            // Hide 3, show 2
+            setTimeout(() => {
+                countdown3.classList.add('hidden');
+                countdown2.classList.remove('hidden');
+            }, 1500);
+            
+            // Hide 2, show 1
+            setTimeout(() => {
+                countdown2.classList.add('hidden');
+                countdown1.classList.remove('hidden');
+            }, 2500);
+            
+            // Hide 1, show birthday message
+            setTimeout(() => {
+                countdown1.classList.add('hidden');
+                birthdayMessage.classList.remove('hidden');
+            }, 3500);
+        }
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        
+        // Start the countdown when page loads
+        window.addEventListener('load', () => {
+            setTimeout(startCountdown, 1000);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9700c245a000d03a',t:'MTc1NTM0NTQ5Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
